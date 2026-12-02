@@ -1,24 +1,47 @@
 import base64
 import io
 import os
+import threading
 import traceback
 
-from flask import Flask, render_template, request
+from flask import Flask, jsonify, render_template, request
 import numpy as np
 from PIL import Image, ImageOps
-import tensorflow as tf
+
+try:
+    import tflite_runtime.interpreter as tflite
+except ImportError:
+    import tensorflow as tf
+    tflite = tf.lite
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16 MB max upload
 
-# Load the model (compile=False skips optimizer state to save RAM on Render)
-model_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'model.h5')
-model = tf.keras.models.load_model(model_path, compile=False)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+TFLITE_PATH = os.path.join(BASE_DIR, 'model.tflite')
+KERAS_PATH = os.path.join(BASE_DIR, 'model.h5')
+
 class_names = ['Potato___Early_blight', 'Potato___Late_blight', 'Potato___healthy']
 IMAGE_SIZE = 255
 
-# Warm up inference graph at startup so the first user upload is fast and won't timeout
-model(np.zeros((1, IMAGE_SIZE, IMAGE_SIZE, 3), dtype=np.float32), training=False)
+_predict_lock = threading.Lock()
+_interpreter = None
+_input_index = None
+_output_index = None
+_keras_model = None
+
+if os.path.exists(TFLITE_PATH):
+    _interpreter = tflite.Interpreter(model_path=TFLITE_PATH, num_threads=1)
+    _interpreter.allocate_tensors()
+    _input_index = _interpreter.get_input_details()[0]['index']
+    _output_index = _interpreter.get_output_details()[0]['index']
+    # Warm up once at startup
+    _interpreter.set_tensor(_input_index, np.zeros((1, IMAGE_SIZE, IMAGE_SIZE, 3), dtype=np.float32))
+    _interpreter.invoke()
+else:
+    import tensorflow as tf
+    _keras_model = tf.keras.models.load_model(KERAS_PATH, compile=False)
+    _keras_model(np.zeros((1, IMAGE_SIZE, IMAGE_SIZE, 3), dtype=np.float32), training=False)
 
 
 def allowed_file(filename):
@@ -32,7 +55,6 @@ def prepare_image(file_storage):
     with Image.open(io.BytesIO(raw_bytes)) as pil_img:
         pil_img = ImageOps.exif_transpose(pil_img).convert('RGB')
 
-        # Build a small preview data URI so no files need to be written to disk
         preview = pil_img.copy()
         preview.thumbnail((600, 600))
         buf = io.BytesIO()
@@ -46,31 +68,57 @@ def prepare_image(file_storage):
 
 
 def predict(img_array):
-    """Run direct forward pass (lower memory and latency than model.predict)."""
+    """Run thread-safe inference and return (predicted_class, confidence)."""
     batch = np.expand_dims(img_array, axis=0)
-    predictions = model(batch, training=False).numpy()
+    with _predict_lock:
+        if _interpreter is not None:
+            _interpreter.set_tensor(_input_index, batch)
+            _interpreter.invoke()
+            predictions = _interpreter.get_tensor(_output_index).copy()
+        else:
+            predictions = _keras_model(batch, training=False).numpy()
 
     predicted_class = class_names[int(np.argmax(predictions[0]))]
     confidence = round(100 * float(np.max(predictions[0])), 2)
     return predicted_class, confidence
 
 
+@app.route('/health', methods=['GET'])
+def health():
+    return jsonify({'status': 'ok'}), 200
+
+
 @app.route('/', methods=['GET', 'POST'])
 def home():
+    is_fetch = request.headers.get('X-Requested-With') == 'fetch'
+
     if request.method == 'POST':
+        def error_response(msg, status=400):
+            if is_fetch:
+                return jsonify({'error': msg}), status
+            return render_template('index.html', message=msg), status
+
         if 'file' not in request.files:
-            return render_template('index.html', message='No file part in request')
+            return error_response('No file part in request')
 
         file = request.files['file']
         if not file or file.filename == '':
-            return render_template('index.html', message='No selected file')
+            return error_response('No selected file')
 
         if not allowed_file(file.filename):
-            return render_template('index.html', message='Allowed image types are png, jpg, jpeg, webp')
+            return error_response('Allowed image types are png, jpg, jpeg, webp')
 
         try:
             img_array, image_uri = prepare_image(file)
             predicted_class, confidence = predict(img_array)
+
+            if is_fetch:
+                return jsonify({
+                    'image_path': image_uri,
+                    'predicted_label': predicted_class,
+                    'confidence': confidence,
+                })
+
             return render_template(
                 'index.html',
                 image_path=image_uri,
@@ -80,7 +128,7 @@ def home():
             )
         except Exception as exc:
             app.logger.error('Prediction failed: %s\n%s', exc, traceback.format_exc())
-            return render_template('index.html', message=f'Could not process image: {exc}')
+            return error_response(f'Could not process image: {exc}', status=500)
 
     return render_template('index.html', message='Upload an image')
 
