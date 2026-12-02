@@ -3,117 +3,881 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Potato Disease Classification</title>
+    <title>SolanumCare — Potato Leaf Disease Classification</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
     <style>
+      :root {
+        --bg-cream: #FAF8F5;
+        --surface-warm: #F2EFE9;
+        --surface-elevated: #FFFFFF;
+        --text-charcoal: #2C352D;
+        --text-muted: #5F6B61;
+        --accent-sage: #4A6B53;
+        --accent-sage-hover: #3B5743;
+        --accent-sage-soft: rgba(74, 107, 83, 0.11);
+        --accent-terracotta: #C86D51;
+        --accent-terracotta-soft: rgba(200, 109, 81, 0.12);
+        --border-ceramic: #E5E0D7;
+        --shadow-soft: 0 12px 32px -12px rgba(44, 53, 45, 0.08), 0 2px 6px -1px rgba(44, 53, 45, 0.04);
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
       body {
-        background-color: #0f172a;
-        color: #f8fafc;
+        background-color: var(--bg-cream);
+        color: var(--text-charcoal);
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        line-height: 1.6;
         min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 40px 15px;
+        -webkit-font-smoothing: antialiased;
       }
-      .card-custom {
-        background: #1e293b;
-        border: 1px solid #334155;
-        border-radius: 16px;
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
-        max-width: 650px;
-        width: 100%;
-        padding: 30px;
+
+      h1, h2, .serif-heading {
+        font-family: 'Instrument Serif', Georgia, serif;
+        letter-spacing: -0.015em;
       }
-      .btn-custom {
-        background: #10b981;
-        border: none;
-        font-weight: 600;
-        transition: background 0.2s ease-in-out;
+
+      /* Top Navigation */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        background-color: rgba(250, 248, 245, 0.9);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-ceramic);
       }
-      .btn-custom:hover {
-        background: #059669;
-      }
-      .result-box {
-        background: #0f172a;
-        border-radius: 12px;
-        padding: 20px;
-        margin-top: 20px;
-        border: 1px solid #334155;
-      }
-      .preview-image {
-        max-height: 320px;
-        object-fit: cover;
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
         border-radius: 10px;
-        border: 2px solid #334155;
-        margin-bottom: 15px;
+        background-color: var(--accent-sage);
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
       }
-      .badge-confidence {
-        font-size: 1rem;
-        background-color: #3b82f6;
+
+      .brand-title {
+        font-weight: 700;
+        font-size: 1.05rem;
+        color: var(--text-charcoal);
+        text-decoration: none;
+      }
+
+      .nav-anchor {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 500;
+        transition: color 0.2s ease;
+      }
+
+      .nav-anchor:hover {
+        color: var(--accent-sage);
+      }
+
+      .health-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background-color: var(--surface-warm);
+        border: 1px solid var(--border-ceramic);
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-charcoal);
+      }
+
+      .health-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #9CA39D;
+        transition: background-color 0.25s ease;
+      }
+
+      .health-pill.is-online .health-dot {
+        background-color: var(--accent-sage);
+        box-shadow: 0 0 0 3px var(--accent-sage-soft);
+      }
+
+      .health-pill.is-offline .health-dot {
+        background-color: var(--accent-terracotta);
+        box-shadow: 0 0 0 3px var(--accent-terracotta-soft);
+      }
+
+      /* Hero & Uploader */
+      .hero-section {
+        padding: 3.5rem 0 2.5rem;
+      }
+
+      .eyebrow-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 13px;
+        border-radius: 999px;
+        background-color: var(--accent-sage-soft);
+        color: var(--accent-sage);
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+      }
+
+      .hero-title {
+        font-size: clamp(2.35rem, 4.2vw, 3.45rem);
+        line-height: 1.08;
+        font-weight: 400;
+        color: var(--text-charcoal);
+        margin-bottom: 1.15rem;
+      }
+
+      .hero-copy {
+        color: var(--text-muted);
+        font-size: 1.04rem;
+        max-width: 52ch;
+        margin-bottom: 1.75rem;
+      }
+
+      .mini-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .mini-stat {
+        background-color: var(--surface-warm);
+        border: 1px solid var(--border-ceramic);
+        border-radius: 14px;
+        padding: 14px 15px;
+      }
+
+      .mini-stat-value {
+        font-weight: 700;
+        font-size: 1.05rem;
+        color: var(--text-charcoal);
+        display: block;
+      }
+
+      .mini-stat-label {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      /* Uploader Card */
+      .upload-card {
+        background-color: var(--surface-elevated);
+        border: 1px solid var(--border-ceramic);
+        border-radius: 22px;
+        box-shadow: var(--shadow-soft);
+        padding: 26px;
+      }
+
+      .drop-zone {
+        position: relative;
+        background-color: var(--bg-cream);
+        border: 1.5px dashed #C8C1B4;
+        border-radius: 16px;
+        padding: 26px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+      }
+
+      .drop-zone:hover,
+      .drop-zone.is-dragover {
+        border-color: var(--accent-sage);
+        background-color: rgba(74, 107, 83, 0.05);
+      }
+
+      .drop-zone-icon {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 12px;
+        border-radius: 14px;
+        background-color: var(--surface-elevated);
+        border: 1px solid var(--border-ceramic);
+        color: var(--accent-sage);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .drop-zone-input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .selected-file-chip {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background-color: var(--surface-warm);
+        border: 1px solid var(--border-ceramic);
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-top: 14px;
+      }
+
+      .selected-thumb {
+        width: 46px;
+        height: 46px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 1px solid var(--border-ceramic);
+        flex-shrink: 0;
+      }
+
+      .btn-sage {
+        background-color: var(--accent-sage);
+        border-color: var(--accent-sage);
+        color: #FFFFFF;
+        font-weight: 600;
+        border-radius: 12px;
+        padding: 11px 18px;
+        transition: background-color 0.2s ease, transform 0.15s ease;
+      }
+
+      .btn-sage:hover,
+      .btn-sage:focus {
+        background-color: var(--accent-sage-hover);
+        border-color: var(--accent-sage-hover);
+        color: #FFFFFF;
+      }
+
+      .btn-sage:disabled {
+        background-color: #7D9584;
+        border-color: #7D9584;
+        color: #FFFFFF;
+      }
+
+      .btn-terracotta-outline {
+        border: 1px solid var(--accent-terracotta);
+        color: var(--accent-terracotta);
+        background-color: transparent;
+        font-weight: 600;
+        border-radius: 12px;
+        padding: 11px 16px;
+      }
+
+      .btn-terracotta-outline:hover {
+        background-color: var(--accent-terracotta);
+        color: #FFFFFF;
+      }
+
+      .ceramic-alert {
+        border-radius: 12px;
+        padding: 11px 14px;
+        font-size: 0.9rem;
+        margin-top: 14px;
+        border: 1px solid var(--border-ceramic);
+        background-color: var(--surface-warm);
+        color: var(--text-charcoal);
+      }
+
+      .ceramic-alert.is-warning {
+        background-color: #FDF4EC;
+        border-color: #ECCCB8;
+        color: #8A432C;
+      }
+
+      .ceramic-alert.is-error {
+        background-color: var(--accent-terracotta-soft);
+        border-color: rgba(200, 109, 81, 0.35);
+        color: #8A3921;
+      }
+
+      /* Result Card */
+      .result-card {
+        background-color: var(--surface-elevated);
+        border: 1px solid var(--border-ceramic);
+        border-radius: 22px;
+        box-shadow: var(--shadow-soft);
+        padding: 26px;
+        margin-top: 2rem;
+      }
+
+      .result-preview-wrap {
+        background-color: var(--surface-warm);
+        border: 1px solid var(--border-ceramic);
+        border-radius: 16px;
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        min-height: 240px;
+      }
+
+      .preview-image {
+        max-height: 300px;
+        width: 100%;
+        object-fit: contain;
+        border-radius: 10px;
+      }
+
+      .severity-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+
+      .severity-healthy {
+        background-color: var(--accent-sage-soft);
+        color: var(--accent-sage);
+      }
+
+      .severity-blight {
+        background-color: var(--accent-terracotta-soft);
+        color: #A84F34;
+      }
+
+      .severity-invalid {
+        background-color: var(--surface-warm);
+        color: var(--text-muted);
+        border: 1px solid var(--border-ceramic);
+      }
+
+      .confidence-track {
+        height: 10px;
+        background-color: var(--surface-warm);
+        border-radius: 999px;
+        overflow: hidden;
+        border: 1px solid var(--border-ceramic);
+      }
+
+      .confidence-fill {
+        height: 100%;
+        border-radius: 999px;
+        background-color: var(--accent-sage);
+        transition: width 0.45s ease;
+      }
+
+      .confidence-fill.is-blight {
+        background-color: var(--accent-terracotta);
+      }
+
+      .next-steps-box {
+        background-color: var(--surface-warm);
+        border: 1px solid var(--border-ceramic);
+        border-radius: 14px;
+        padding: 16px 18px;
+      }
+
+      .next-steps-box ul {
+        padding-left: 1.15rem;
+        margin-bottom: 0;
+        color: var(--text-charcoal);
+        font-size: 0.92rem;
+      }
+
+      .next-steps-box li + li {
+        margin-top: 6px;
+      }
+
+      /* Secondary Sections */
+      .section-block {
+        padding: 3rem 0;
+      }
+
+      .section-divider {
+        border-top: 1px solid var(--border-ceramic);
+      }
+
+      .ceramic-card {
+        background-color: var(--surface-warm);
+        border: 1px solid var(--border-ceramic);
+        border-radius: 18px;
+        padding: 24px;
+        height: 100%;
+      }
+
+      .guide-card {
+        background-color: var(--surface-elevated);
+        border: 1px solid var(--border-ceramic);
+        border-radius: 18px;
+        padding: 24px;
+        height: 100%;
+        box-shadow: 0 4px 16px -8px rgba(44, 53, 45, 0.06);
+      }
+
+      .guide-swatch {
+        width: 12px;
+        height: 12px;
+        border-radius: 4px;
+        display: inline-block;
+        margin-right: 8px;
+      }
+
+      .site-footer {
+        border-top: 1px solid var(--border-ceramic);
+        padding: 1.75rem 0;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+
+      @media (max-width: 767.98px) {
+        .hero-section {
+          padding-top: 2rem;
+        }
+        .mini-stat-grid {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="card-custom">
-      <h2 class="text-center mb-1 fw-bold text-success">🌿 Potato Leaf Disease Classifier</h2>
-      <p class="text-center text-secondary mb-4">Deep Learning (CNN) Plant Pathology Detection</p>
+    <!-- Minimalist Top Navigation -->
+    <header class="site-header">
+      <div class="container py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <a href="#diagnose" class="brand-title d-inline-flex align-items-center gap-2">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>
+          </span>
+          <span>Potato Leaf Classifier</span>
+        </a>
 
-      <form id="uploadForm" action="/" method="post" enctype="multipart/form-data">
-        <div class="mb-3">
-          <label for="fileInput" class="form-label text-light">Select a potato leaf image (.jpg, .jpeg, .png, .webp):</label>
-          <input type="file" id="fileInput" name="file" accept=".jpg, .jpeg, .png, .webp" class="form-control" required>
-        </div>
-        <div class="d-flex gap-2">
-          <button id="submitBtn" type="submit" class="btn btn-custom flex-grow-1 py-2">🔍 Predict Disease</button>
-          <button id="cancelBtn" type="button" class="btn btn-outline-danger py-2 d-none">Cancel</button>
-        </div>
-      </form>
+        <nav class="d-flex align-items-center gap-4" aria-label="Primary">
+          <a class="nav-anchor" href="#diagnose">Diagnose Leaf</a>
+          <a class="nav-anchor" href="#impact">Impact on Farmers</a>
+          <a class="nav-anchor" href="#guide">Disease Guide</a>
+        </nav>
 
-      <div id="statusAlert" class="alert alert-warning mt-3 py-2 text-center {% if not message %}d-none{% endif %}" role="alert">
-        {{ message or '' }}
-      </div>
-
-      <div id="resultBox" class="result-box text-center {% if not image_path %}d-none{% endif %}">
-        <h4 class="text-light mb-3">Classification Result</h4>
-        <img id="previewImg" src="{{ image_path or '' }}" alt="Uploaded Leaf" class="img-fluid preview-image shadow">
-
-        <div class="mt-2 text-start">
-          <p class="mb-1"><strong>Predicted Class:</strong> <span id="predictedLabel" class="badge bg-success fs-6">{{ predicted_label or '' }}</span></p>
-          <p class="mb-0"><strong>Confidence:</strong> <span id="confidenceBadge" class="badge badge-confidence">{{ (confidence ~ '%') if confidence is defined and confidence is not none else '' }}</span></p>
+        <div id="healthPill" class="health-pill" title="Live backend model health (/health)">
+          <span class="health-dot" aria-hidden="true"></span>
+          <span id="healthText">Checking API...</span>
         </div>
       </div>
-    </div>
+    </header>
+
+    <main>
+      <!-- Hero & Drag-and-Drop Uploader -->
+      <section id="diagnose" class="hero-section">
+        <div class="container">
+          <div class="row g-4 g-lg-5 align-items-center">
+            <div class="col-lg-6">
+              <span class="eyebrow-tag">AI-Powered Crop Protection</span>
+              <h1 class="hero-title">Rapid leaf triage before blight spreads across your field.</h1>
+              <p class="hero-copy">
+                Upload a clear potato leaf photo for instant screening across <strong>Potato Early Blight</strong>,
+                <strong>Potato Late Blight</strong>, and <strong>Healthy Potato Leaf</strong>—with automatic filtering
+                if a non-leaf photo is uploaded.
+              </p>
+
+              <div class="mini-stat-grid">
+                <div class="mini-stat">
+                  <span class="mini-stat-value">4-Class CNN</span>
+                  <span class="mini-stat-label">Blight + Non-Leaf Gate</span>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-value">&lt; 1 sec</span>
+                  <span class="mini-stat-label">On-server TFLite inference</span>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-value">Up to 16 MB</span>
+                  <span class="mini-stat-label">JPG, PNG, WEBP photos</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="upload-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <div>
+                    <h2 class="h4 serif-heading mb-0" style="font-size: 1.6rem;">Upload Leaf Specimen</h2>
+                    <p class="mb-0" style="font-size: 0.85rem; color: var(--text-muted);">Drag &amp; drop or choose a photo from your device</p>
+                  </div>
+                </div>
+
+                <form id="uploadForm" action="/" method="post" enctype="multipart/form-data">
+                  <div id="dropZone" class="drop-zone">
+                    <input type="file" id="fileInput" name="file" accept=".jpg, .jpeg, .png, .webp" class="drop-zone-input" required>
+                    <div class="drop-zone-icon" aria-hidden="true">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                      </svg>
+                    </div>
+                    <p class="fw-semibold mb-1" style="color: var(--text-charcoal);">Drop leaf image here or <span style="color: var(--accent-sage); text-decoration: underline;">browse</span></p>
+                    <p class="mb-0" style="font-size: 0.8rem; color: var(--text-muted);">Supports JPG, JPEG, PNG, WEBP (max 16 MB)</p>
+                  </div>
+
+                  <div id="selectedFileChip" class="selected-file-chip d-none">
+                    <img id="selectedThumb" src="" alt="Selected preview" class="selected-thumb">
+                    <div class="flex-grow-1 overflow-hidden">
+                      <div id="selectedFileName" class="fw-semibold text-truncate" style="font-size: 0.88rem;"></div>
+                      <div id="selectedFileMeta" style="font-size: 0.76rem; color: var(--text-muted);"></div>
+                    </div>
+                    <button id="clearFileBtn" type="button" class="btn btn-sm btn-link text-decoration-none" style="color: var(--text-muted);">Remove</button>
+                  </div>
+
+                  <div class="d-flex gap-2 mt-3">
+                    <button id="submitBtn" type="submit" class="btn btn-sage flex-grow-1">Diagnose Leaf</button>
+                    <button id="cancelBtn" type="button" class="btn btn-terracotta-outline d-none">Cancel</button>
+                  </div>
+                </form>
+
+                <div id="statusAlert" class="ceramic-alert {% if not message %}d-none{% elif message != 'Upload an image' %}is-warning{% endif %}" role="alert">
+                  {{ message or '' }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Diagnosis & Result Card -->
+          <div id="resultBox" class="result-card {% if not image_path %}d-none{% endif %}">
+            <div class="row g-4 align-items-center">
+              <div class="col-md-5">
+                <div class="result-preview-wrap">
+                  <img id="previewImg" src="{{ image_path or '' }}" alt="Uploaded Leaf" class="preview-image">
+                </div>
+              </div>
+
+              <div class="col-md-7">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                  <span class="text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.08em; color: var(--text-muted);">Diagnosis Report</span>
+                  <span id="severityBadge" class="severity-badge {% if is_leaf is defined and not is_leaf %}severity-invalid{% elif predicted_label == 'Potato___healthy' %}severity-healthy{% else %}severity-blight{% endif %}">
+                    {% if is_leaf is defined and not is_leaf %}Non-Leaf Input{% elif predicted_label == 'Potato___healthy' %}Healthy{% elif predicted_label == 'Potato___Late_blight' %}High Risk — Act Fast{% elif predicted_label == 'Potato___Early_blight' %}Moderate Risk{% else %}Analyzed{% endif %}
+                  </span>
+                </div>
+
+                <h3 id="displayTitle" class="serif-heading mb-1" style="font-size: 2.1rem; line-height: 1.15;">
+                  {% if predicted_label == 'Potato___Early_blight' %}Potato Early Blight
+                  {% elif predicted_label == 'Potato___Late_blight' %}Potato Late Blight
+                  {% elif predicted_label == 'Potato___healthy' %}Healthy Potato Leaf
+                  {% else %}{{ predicted_label or '' }}{% endif %}
+                </h3>
+                <p class="mb-3" style="font-size: 0.84rem; color: var(--text-muted);">
+                  Model class: <code id="predictedLabel" style="color: var(--text-charcoal); background: var(--surface-warm); padding: 2px 7px; border-radius: 6px;">{{ predicted_label or '' }}</code>
+                </p>
+
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-semibold" style="font-size: 0.86rem;">Model Confidence</span>
+                    <span id="confidenceBadge" class="fw-bold" style="font-size: 0.95rem; color: var(--text-charcoal);">{{ (confidence ~ '%') if confidence is defined and confidence is not none else '' }}</span>
+                  </div>
+                  <div class="confidence-track">
+                    <div id="confidenceBar" class="confidence-fill {% if predicted_label in ['Potato___Early_blight', 'Potato___Late_blight'] %}is-blight{% endif %}" style="width: {{ confidence if confidence is defined and confidence is not none else 0 }}%;"></div>
+                  </div>
+                </div>
+
+                <div class="next-steps-box">
+                  <div class="fw-bold mb-2" style="font-size: 0.86rem; color: var(--text-charcoal);">Immediate Actionable Next Steps</div>
+                  <ul id="actionSteps">
+                    {% if predicted_label == 'Potato___Early_blight' %}
+                      <li>Prune and discard heavily spotted lower leaves away from the field to slow spore spread.</li>
+                      <li>Switch to morning soil-level irrigation so foliage dries quickly during the day.</li>
+                      <li>Apply a protectant fungicide (such as copper or chlorothalonil per local agronomy guidance) if lesions continue expanding.</li>
+                    {% elif predicted_label == 'Potato___Late_blight' %}
+                      <li>Act immediately—<em>Phytophthora infestans</em> can defoliate a plot within days in cool, humid weather.</li>
+                      <li>Remove and bag/destroy infected stems and leaves right away; never compost diseased tissue.</li>
+                      <li>Inspect nearby rows daily and consult local extension advice for an oomycete-targeted treatment to protect tubers.</li>
+                    {% elif predicted_label == 'Potato___healthy' %}
+                      <li>No early or late blight symptoms detected on this specimen.</li>
+                      <li>Continue scouting lower and mid-canopy leaves after rainfall, fog, or heavy dew.</li>
+                      <li>Maintain proper row spacing and morning watering to keep leaf surfaces dry.</li>
+                    {% elif predicted_label == 'Not a leaf' %}
+                      <li>This image does not appear to be a potato leaf.</li>
+                      <li>Upload a clear, well-lit close-up photo of a single potato leaf to run disease screening.</li>
+                    {% endif %}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Impact on Farmers -->
+      <section id="impact" class="section-block section-divider">
+        <div class="container">
+          <div class="row mb-4 align-items-end">
+            <div class="col-lg-7">
+              <span class="text-uppercase fw-semibold" style="font-size: 0.76rem; letter-spacing: 0.08em; color: var(--accent-sage);">Impact on Farmers</span>
+              <h2 class="serif-heading mt-1 mb-0" style="font-size: 2.3rem;">Protecting harvests with timely field decisions.</h2>
+            </div>
+            <div class="col-lg-5">
+              <p class="mb-0" style="color: var(--text-muted); font-size: 0.95rem;">
+                Early differentiation between fungal blights and healthy foliage lets growers intervene precisely where and when it counts.
+              </p>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-md-4">
+              <div class="ceramic-card">
+                <div class="fw-bold mb-2" style="color: var(--accent-terracotta); font-size: 0.95rem;">01 · Stop Silent Yield Loss</div>
+                <p class="mb-0" style="color: var(--text-muted); font-size: 0.92rem;">
+                  Late blight can devastate unprotected potato fields within a week under humid conditions. Instant photo screening catches suspicious lesions before canopy collapse and tuber rot.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="ceramic-card">
+                <div class="fw-bold mb-2" style="color: var(--accent-sage); font-size: 0.95rem;">02 · Targeted Fungicide Use</div>
+                <p class="mb-0" style="color: var(--text-muted); font-size: 0.92rem;">
+                  Distinguishing Early Blight from Late Blight—or confirming a healthy leaf—helps farmers avoid blanket spraying, lowering input costs and reducing soil runoff.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="ceramic-card">
+                <div class="fw-bold mb-2" style="color: var(--text-charcoal); font-size: 0.95rem;">03 · Field-Ready Accessibility</div>
+                <p class="mb-0" style="color: var(--text-muted); font-size: 0.92rem;">
+                  Optimized with TensorFlow Lite so smallholder growers and agronomists get fast feedback right from a phone browser without specialized lab equipment.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Disease Guide -->
+      <section id="guide" class="section-block section-divider">
+        <div class="container">
+          <div class="mb-4">
+            <span class="text-uppercase fw-semibold" style="font-size: 0.76rem; letter-spacing: 0.08em; color: var(--accent-sage);">Disease Guide</span>
+            <h2 class="serif-heading mt-1 mb-1" style="font-size: 2.3rem;">What the model looks for</h2>
+            <p class="mb-0" style="color: var(--text-muted); font-size: 0.95rem;">Visual reference for the three potato leaf classes supported by the classifier.</p>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-md-4">
+              <div class="guide-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-bold"><span class="guide-swatch" style="background: var(--accent-terracotta);"></span>Potato Early Blight</span>
+                  <span class="severity-badge severity-blight">Moderate</span>
+                </div>
+                <p class="mb-2" style="font-size: 0.82rem; color: var(--text-muted);"><em>Alternaria solani</em></p>
+                <p class="mb-0" style="font-size: 0.92rem; color: var(--text-charcoal);">
+                  Appears first on older lower leaves as small dark brown spots that enlarge into concentric, target-like rings often bordered by yellow tissue.
+                </p>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="guide-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-bold"><span class="guide-swatch" style="background: #A84F34;"></span>Potato Late Blight</span>
+                  <span class="severity-badge severity-blight">High Risk</span>
+                </div>
+                <p class="mb-2" style="font-size: 0.82rem; color: var(--text-muted);"><em>Phytophthora infestans</em></p>
+                <p class="mb-0" style="font-size: 0.92rem; color: var(--text-charcoal);">
+                  Irregular, water-soaked dark blotches on leaf tips or margins that expand rapidly, frequently showing pale green halos or white mold underneath in damp air.
+                </p>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="guide-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-bold"><span class="guide-swatch" style="background: var(--accent-sage);"></span>Healthy Potato Leaf</span>
+                  <span class="severity-badge severity-healthy">Healthy</span>
+                </div>
+                <p class="mb-2" style="font-size: 0.82rem; color: var(--text-muted);">Normal foliage</p>
+                <p class="mb-0" style="font-size: 0.92rem; color: var(--text-charcoal);">
+                  Uniform green coloration across the leaf blade with intact margins and veins, free of necrotic rings, water-soaked lesions, or fungal sporulation.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>Potato Leaf Disease Classification · MobileNetV2 TFLite Screening</span>
+        <span>For field decision support; confirm treatments with local agronomy guidelines.</span>
+      </div>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
     <script>
+      const CLASS_INFO = {
+        'Potato___Early_blight': {
+          title: 'Potato Early Blight',
+          severity: 'Moderate Risk',
+          badgeClass: 'severity-blight',
+          isBlight: true,
+          steps: [
+            'Prune and discard heavily spotted lower leaves away from the field to slow spore spread.',
+            'Switch to morning soil-level irrigation so foliage dries quickly during the day.',
+            'Apply a protectant fungicide (such as copper or chlorothalonil per local agronomy guidance) if lesions continue expanding.'
+          ]
+        },
+        'Potato___Late_blight': {
+          title: 'Potato Late Blight',
+          severity: 'High Risk — Act Fast',
+          badgeClass: 'severity-blight',
+          isBlight: true,
+          steps: [
+            'Act immediately — Phytophthora infestans can defoliate a plot within days in cool, humid weather.',
+            'Remove and bag/destroy infected stems and leaves right away; never compost diseased tissue.',
+            'Inspect nearby rows daily and consult local extension advice for an oomycete-targeted treatment to protect tubers.'
+          ]
+        },
+        'Potato___healthy': {
+          title: 'Healthy Potato Leaf',
+          severity: 'Healthy',
+          badgeClass: 'severity-healthy',
+          isBlight: false,
+          steps: [
+            'No early or late blight symptoms detected on this specimen.',
+            'Continue scouting lower and mid-canopy leaves after rainfall, fog, or heavy dew.',
+            'Maintain proper row spacing and morning watering to keep leaf surfaces dry.'
+          ]
+        },
+        'Not a leaf': {
+          title: 'Not a Leaf',
+          severity: 'Non-Leaf Input',
+          badgeClass: 'severity-invalid',
+          isBlight: false,
+          steps: [
+            'This image does not appear to be a potato leaf.',
+            'Upload a clear, well-lit close-up photo of a single potato leaf to run disease screening.'
+          ]
+        }
+      };
+
+      const healthPill = document.getElementById('healthPill');
+      const healthText = document.getElementById('healthText');
       const form = document.getElementById('uploadForm');
+      const dropZone = document.getElementById('dropZone');
       const fileInput = document.getElementById('fileInput');
+      const selectedFileChip = document.getElementById('selectedFileChip');
+      const selectedThumb = document.getElementById('selectedThumb');
+      const selectedFileName = document.getElementById('selectedFileName');
+      const selectedFileMeta = document.getElementById('selectedFileMeta');
+      const clearFileBtn = document.getElementById('clearFileBtn');
       const submitBtn = document.getElementById('submitBtn');
       const cancelBtn = document.getElementById('cancelBtn');
       const statusAlert = document.getElementById('statusAlert');
       const resultBox = document.getElementById('resultBox');
       const previewImg = document.getElementById('previewImg');
+      const displayTitle = document.getElementById('displayTitle');
+      const severityBadge = document.getElementById('severityBadge');
       const predictedLabel = document.getElementById('predictedLabel');
       const confidenceBadge = document.getElementById('confidenceBadge');
+      const confidenceBar = document.getElementById('confidenceBar');
+      const actionSteps = document.getElementById('actionSteps');
 
       let activeController = null;
       let abortReason = null;
       let timeoutId = null;
+      let thumbObjectUrl = null;
+
+      async function checkHealth() {
+        try {
+          const res = await fetch('/health', { cache: 'no-store' });
+          if (!res.ok) throw new Error('unhealthy');
+          const data = await res.json();
+          if (data.status === 'ok') {
+            healthPill.classList.remove('is-offline');
+            healthPill.classList.add('is-online');
+            healthText.textContent = 'Model Online';
+            return;
+          }
+          throw new Error('bad status');
+        } catch {
+          healthPill.classList.remove('is-online');
+          healthPill.classList.add('is-offline');
+          healthText.textContent = 'Model Unavailable';
+        }
+      }
 
       function setLoading(loading) {
         submitBtn.disabled = loading;
-        submitBtn.textContent = loading ? 'Analyzing photo...' : '🔍 Predict Disease';
+        submitBtn.textContent = loading ? 'Analyzing leaf...' : 'Diagnose Leaf';
         cancelBtn.classList.toggle('d-none', !loading);
       }
 
-      function showMessage(text, isError = false) {
+      function showMessage(text, tone = 'warning') {
         statusAlert.textContent = text;
-        statusAlert.classList.remove('d-none', 'alert-warning', 'alert-danger');
-        statusAlert.classList.add(isError ? 'alert-danger' : 'alert-warning');
+        statusAlert.classList.remove('d-none', 'is-warning', 'is-error');
+        if (tone === 'error') statusAlert.classList.add('is-error');
+        else if (tone === 'warning') statusAlert.classList.add('is-warning');
       }
 
       function hideMessage() {
         statusAlert.classList.add('d-none');
+      }
+
+      function updateSelectedFileUI(file) {
+        if (thumbObjectUrl) {
+          URL.revokeObjectURL(thumbObjectUrl);
+          thumbObjectUrl = null;
+        }
+        if (!file) {
+          selectedFileChip.classList.add('d-none');
+          return;
+        }
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        if (file.size > 16 * 1024 * 1024) {
+          showMessage('File exceeds the 16 MB upload limit. Please select a smaller image.', 'error');
+          fileInput.value = '';
+          selectedFileChip.classList.add('d-none');
+          return;
+        }
+        hideMessage();
+        thumbObjectUrl = URL.createObjectURL(file);
+        selectedThumb.src = thumbObjectUrl;
+        selectedFileName.textContent = file.name;
+        selectedFileMeta.textContent = `${sizeMB} MB · Ready to analyze`;
+        selectedFileChip.classList.remove('d-none');
+      }
+
+      function renderResult(data) {
+        const info = CLASS_INFO[data.predicted_label] || {
+          title: data.predicted_label,
+          severity: data.is_leaf === false ? 'Non-Leaf Input' : 'Classified',
+          badgeClass: data.is_leaf === false ? 'severity-invalid' : 'severity-healthy',
+          isBlight: false,
+          steps: ['Review the specimen photo and confidence score above.']
+        };
+
+        previewImg.src = data.image_path;
+        displayTitle.textContent = info.title;
+        predictedLabel.textContent = data.predicted_label;
+        severityBadge.textContent = info.severity;
+        severityBadge.className = `severity-badge ${info.badgeClass}`;
+
+        const pct = Math.max(0, Math.min(100, Number(data.confidence) || 0));
+        confidenceBadge.textContent = `${data.confidence}%`;
+        confidenceBar.style.width = `${pct}%`;
+        confidenceBar.classList.toggle('is-blight', info.isBlight);
+
+        actionSteps.innerHTML = '';
+        info.steps.forEach((step) => {
+          const li = document.createElement('li');
+          li.textContent = step;
+          actionSteps.appendChild(li);
+        });
+
+        resultBox.classList.remove('d-none');
+        resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
       async function downscaleImage(file, maxDim = 800) {
@@ -149,6 +913,38 @@
         });
       }
 
+      fileInput.addEventListener('change', () => {
+        updateSelectedFileUI(fileInput.files && fileInput.files[0]);
+      });
+
+      clearFileBtn.addEventListener('click', () => {
+        fileInput.value = '';
+        updateSelectedFileUI(null);
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.add('is-dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('is-dragover');
+        });
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const dropped = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!dropped) return;
+        const dt = new DataTransfer();
+        dt.items.add(dropped);
+        fileInput.files = dt.files;
+        updateSelectedFileUI(dropped);
+      });
+
       cancelBtn.addEventListener('click', () => {
         if (activeController) {
           abortReason = 'cancelled';
@@ -160,7 +956,7 @@
         e.preventDefault();
         const file = fileInput.files && fileInput.files[0];
         if (!file) {
-          showMessage('Please select an image first.');
+          showMessage('Please select a potato leaf image first.', 'warning');
           return;
         }
 
@@ -199,19 +995,16 @@
             throw new Error(data.error || `Server error (HTTP ${response.status})`);
           }
 
-          previewImg.src = data.image_path;
-          predictedLabel.textContent = data.predicted_label;
-          confidenceBadge.textContent = `${data.confidence}%`;
-          resultBox.classList.remove('d-none');
+          renderResult(data);
         } catch (err) {
           if (err.name === 'AbortError' || controller.signal.aborted) {
             if (abortReason === 'cancelled') {
-              showMessage('Upload cancelled. You can choose another photo or retry.');
+              showMessage('Upload cancelled. You can choose another photo or retry.', 'warning');
             } else {
-              showMessage('Request timed out (45s). The server may be waking up or busy—please try again.', true);
+              showMessage('Request timed out (45s). The server may be waking up or busy—please try again.', 'error');
             }
           } else {
-            showMessage(err.message || 'Prediction failed. Please try again.', true);
+            showMessage(err.message || 'Prediction failed. Please try again.', 'error');
           }
         } finally {
           clearTimeout(timeoutId);
@@ -219,6 +1012,8 @@
           setLoading(false);
         }
       });
+
+      checkHealth();
     </script>
   </body>
 </html>

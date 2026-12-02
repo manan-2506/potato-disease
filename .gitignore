@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+*.pyc
+PlantVillage/
+static/*
+!static/test_potato_leaf.jpg

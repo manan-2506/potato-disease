@@ -21,7 +21,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TFLITE_PATH = os.path.join(BASE_DIR, 'model.tflite')
 KERAS_PATH = os.path.join(BASE_DIR, 'model.h5')
 
-class_names = ['Potato___Early_blight', 'Potato___Late_blight', 'Potato___healthy']
+class_names = ['Not_a_leaf', 'Potato___Early_blight', 'Potato___Late_blight', 'Potato___healthy']
 IMAGE_SIZE = 255
 
 _predict_lock = threading.Lock()
@@ -78,9 +78,11 @@ def predict(img_array):
         else:
             predictions = _keras_model(batch, training=False).numpy()
 
-    predicted_class = class_names[int(np.argmax(predictions[0]))]
+    raw_label = class_names[int(np.argmax(predictions[0]))]
     confidence = round(100 * float(np.max(predictions[0])), 2)
-    return predicted_class, confidence
+    is_leaf = raw_label != 'Not_a_leaf'
+    predicted_class = raw_label if is_leaf else 'Not a leaf'
+    return predicted_class, confidence, is_leaf
 
 
 @app.route('/health', methods=['GET'])
@@ -110,13 +112,14 @@ def home():
 
         try:
             img_array, image_uri = prepare_image(file)
-            predicted_class, confidence = predict(img_array)
+            predicted_class, confidence, is_leaf = predict(img_array)
 
             if is_fetch:
                 return jsonify({
                     'image_path': image_uri,
                     'predicted_label': predicted_class,
                     'confidence': confidence,
+                    'is_leaf': is_leaf,
                 })
 
             return render_template(
@@ -125,6 +128,7 @@ def home():
                 actual_label=predicted_class,
                 predicted_label=predicted_class,
                 confidence=confidence,
+                is_leaf=is_leaf,
             )
         except Exception as exc:
             app.logger.error('Prediction failed: %s\n%s', exc, traceback.format_exc())
