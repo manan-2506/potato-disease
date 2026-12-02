@@ -4,7 +4,7 @@ import os
 import tensorflow as tf
 import numpy as np
 
-app = Flask(__name__, template_folder=".")
+app = Flask(__name__)
 
 # Ensure upload directory exists
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
@@ -79,5 +79,5 @@ def allowed_file(filename):
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5001))
     print(f"Starting server on http://127.0.0.1:{port}")
-    app.run(debug=True, host='0.0.0.0', port=port)
+    app.run(debug=os.environ.get('FLASK_DEBUG', 'false').lower() == 'true', host='0.0.0.0', port=port)
 
