@@ -61,7 +61,7 @@ def prepare_image(file_storage):
         preview.save(buf, format='JPEG', quality=85)
         preview_uri = 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode('ascii')
 
-        resized = pil_img.resize((IMAGE_SIZE, IMAGE_SIZE), Image.Resampling.NEAREST)
+        resized = ImageOps.fit(pil_img, (IMAGE_SIZE, IMAGE_SIZE), method=Image.Resampling.BILINEAR)
         img_array = np.asarray(resized, dtype=np.float32)
 
     return img_array, preview_uri
